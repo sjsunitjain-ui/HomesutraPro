@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomesutraPro — Wallet Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#07070a;--bg2:#0e0e12;--bg3:#15151a;--bg4:#1c1c22;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f2ede8;--muted:#7a776f;--muted2:#46433f;
+  --ok:#22c55e;--gold:#FBBF24;--info:#38bdf8;--warn:#f59e0b;
+  --r:14px;--r2:9px;--r3:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.65;min-height:100vh}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;line-height:1.2}
+
+/* HEADER */
+.hdr{background:rgba(7,7,10,.96);border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:200;backdrop-filter:blur(18px)}
+.hdr-in{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;gap:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.brand-logo span{color:var(--gold)}
+.brand-sep{width:1px;height:22px;background:var(--border)}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.01em}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.tax-pill{font-size:10px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.2);color:var(--gold);padding:4px 11px;border-radius:20px;font-weight:700;white-space:nowrap;letter-spacing:.02em}
+.print-btn{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:var(--r2);padding:6px 12px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.print-btn:hover{background:rgba(255,255,255,.09);color:var(--text)}
+
+/* JOURNEY NAV */
+.jnav{background:var(--bg2);border-bottom:1px solid var(--border)}
+.jnav-in{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;overflow-x:auto;scrollbar-width:none;gap:0}
+.jnav-in::-webkit-scrollbar{display:none}
+.jstep{display:flex;align-items:center;gap:7px;padding:11px 16px 11px 0;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;color:var(--muted);font-size:12px;font-weight:500}
+.jstep:hover{color:var(--text)}
+.jstep.active{color:var(--text);border-bottom-color:var(--gold)}
+.jnum{width:20px;height:20px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;transition:all .2s}
+.jstep.active .jnum{background:var(--gold);color:#07070a}
+.jstep.done .jnum{background:rgba(34,197,94,.15);color:var(--ok)}
+.jsep{width:16px;height:1px;background:var(--border);flex-shrink:0;align-self:center;margin-right:16px}
+
+/* LAYOUT */
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px 100px}
+.jsec{padding:36px 0 0;scroll-margin-top:110px}
+.jsec-hd{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
+.jsec-n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;flex-shrink:0;margin-top:2px}
+.jsec-t{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:3px}
+.jsec-s{font-size:12px;color:var(--muted);line-height:1.5}
+.conn{display:flex;justify-content:center;padding:20px 0 0;color:var(--muted);font-size:18px;opacity:.25;letter-spacing:4px}
+
+/* PKG TABS */
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.ptabs{grid-template-columns:1fr 1fr}}
+.ptab{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r);padding:16px 18px;cursor:pointer;transition:all .2s;text-align:left;position:relative;overflow:hidden}
+.ptab::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.ptab:hover::before{opacity:1;background:rgba(255,255,255,.02)}
+.ptab.on{border-color:var(--pc,#F97316)}
+.ptab.on::before{background:color-mix(in srgb,var(--pc,#F97316) 7%,transparent);opacity:1}
+.pt-tier{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:5px;margin-bottom:5px;color:var(--muted)}
+.ptab.on .pt-tier{color:var(--pc,#F97316)}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--pc,#F97316);flex-shrink:0}
+.pt-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:2px}
+.pt-rate{font-size:13px;font-weight:700;margin-top:4px;color:var(--muted)}
+.ptab.on .pt-rate{color:var(--pc,#F97316)}
+.pt-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.pt-chk{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:var(--pc,#F97316);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:9px;color:#07070a;font-weight:800}
+.ptab.on .pt-chk{opacity:1}
+
+/* FLOOR CONFIG HELPER */
+.floor-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.floor-chip{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s}
+.floor-chip:hover{border-color:var(--border2);color:var(--text)}
+.floor-chip.on{background:rgba(251,191,36,.1);border-color:var(--gold);color:var(--gold)}
+
+/* SIMULATOR */
+.sim-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:12px}
+.sim-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
+@media(max-width:640px){.sim-grid{grid-template-columns:1fr}}
+.sim-group label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px}
+.bua-row{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.bua-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;line-height:1}
+.bua-unit{font-size:13px;color:var(--muted)}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;background:rgba(255,255,255,.1);border-radius:3px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);cursor:pointer;border:2px solid #07070a;box-shadow:0 0 0 3px rgba(251,191,36,.2)}
+.rng-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px}
+.stepper{display:flex;align-items:center;gap:12px;margin-top:8px}
+.sbtn{width:34px;height:34px;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1;font-weight:300;font-family:'DM Sans',sans-serif}
+.sbtn:hover{background:var(--bg2);border-color:var(--border2)}
+.sbtn:active{transform:scale(.95)}
+.sv{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;min-width:32px;text-align:center;line-height:1}
+.su{font-size:11px;color:var(--muted)}
+.derived-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.18);border-radius:var(--r2);padding:10px 14px;font-size:12px;color:#fde68a;flex-wrap:wrap}
+.warn-banner{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--r2);padding:11px 15px;font-size:12px;color:#fcd34d;display:none;gap:9px;align-items:flex-start;margin-top:10px;line-height:1.55}
+.warn-banner.show{display:flex}
+
+/* HERO */
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:18px}
+.hcell{background:var(--bg3);padding:18px 20px}
+.hcell.ft{background:color-mix(in srgb,var(--pkc,#F97316) 10%,var(--bg3))}
+.hc-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:7px}
+.hc-val{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;line-height:1.1;transition:color .3s}
+.hc-note{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
+.hc-rate{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1}
+.hc-tax{font-size:11px;color:var(--gold);font-weight:700;margin-left:4px}
+
+/* STR PANEL */
+.str-panel{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
+.str-row{display:flex;flex-wrap:wrap}
+.str-blk{padding:18px 22px;flex:1;min-width:180px;border-right:1px solid var(--border)}
+.str-blk:last-child{border-right:none}
+@media(max-width:560px){.str-blk{border-right:none;border-bottom:1px solid var(--border)}}
+.str-rate{font-family:'Syne',sans-serif;font-size:26px;font-weight:800}
+.str-tax{font-size:11px;color:var(--gold);font-weight:700;margin-top:3px}
+.str-tags{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px;border-top:1px solid var(--border);background:rgba(255,255,255,.02)}
+.stag{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r3);padding:4px 9px;font-size:10px;color:var(--muted)}
+.stag-d{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0}
+
+/* VERIFIED TOTAL STRIP */
+.verified-strip{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.18);border-radius:var(--r2);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:12px}
+.vs-label{color:rgba(134,239,172,.8);display:flex;align-items:center;gap:6px}
+.vs-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#86efac}
+
+/* CARDS */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+
+/* PROGRESS */
+.prog{margin-bottom:10px}
+.prog-lbl{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
+.prog-l{color:var(--muted)}
+.prog-r{font-weight:700}
+.prog-track{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* DONUT */
+.donut-wrap{position:relative;width:182px;height:182px;margin:0 auto}
+.donut-mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.dv{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;line-height:1.1}
+.dl{font-size:9px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+.leg{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.lr{display:flex;align-items:center;gap:8px}
+.ls{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.ln{font-size:11px;color:var(--muted);flex:1}
+.lv{font-size:11px;font-weight:700}
+.lp{font-size:10px;color:var(--muted);margin-left:3px}
+
+/* FLOW BAR */
+.fbar{display:flex;border-radius:var(--r);overflow:hidden;height:56px}
+.fseg{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;overflow:hidden;transition:flex .7s cubic-bezier(.4,0,.2,1)}
+.fn{font-size:9px;font-weight:800;white-space:nowrap;padding:0 4px;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+.fp{font-size:8px;opacity:.75;padding:0 3px;margin-top:1px}
+
+/* WALLET CARDS */
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:13px}
+.wcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:18px 18px 16px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+.wcard:hover{border-color:var(--border2);transform:translateY(-1px)}
+.wacc{position:absolute;top:0;left:0;right:0;height:2.5px}
+.whead{display:flex;align-items:flex-start;gap:11px;margin-bottom:11px}
+.wico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.wname{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;margin-bottom:1px}
+.wtier{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.wamt-row{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap}
+.wamt{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;line-height:1}
+.wpct{font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px}
+.wrate{font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.wsub{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
+.spec-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.spec-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:10px;color:var(--muted)}
+
+/* CBS CARD */
+.cbs-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.cbs-top{padding:18px 20px;display:flex;align-items:flex-start;gap:14px;cursor:pointer;transition:background .15s;user-select:none}
+.cbs-top:hover{background:rgba(255,255,255,.02)}
+.cbs-ico{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cbs-info{flex:1}
+.cbs-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:3px}
+.cbs-amt-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.cbs-amt{font-family:'Syne',sans-serif;font-size:22px;font-weight:800}
+.cbs-pct{font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px}
+.cbs-hlth{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:2px}
+.cbs-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.cbs-toggle{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:8px;transition:transform .25s,background .15s;font-size:11px;color:var(--muted)}
+.cbs-top:hover .cbs-toggle{background:rgba(255,255,255,.1)}
+.cbs-toggle.open{transform:rotate(180deg)}
+.cbs-body{border-top:1px solid var(--border);max-height:0;overflow:hidden;transition:max-height .38s cubic-bezier(.4,0,.2,1),opacity .25s;opacity:0}
+.cbs-body.open{max-height:900px;opacity:1}
+.cbs-items{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.cbs-items{grid-template-columns:1fr}}
+.cbs-item{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r2);padding:12px}
+.cbs-item-ico{font-size:16px;flex-shrink:0;margin-top:1px}
+.cbs-item-nm{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px}
+.cbs-item-ds{font-size:10px;color:var(--muted);line-height:1.45}
+.cbs-bar-wrap{padding:0 20px 16px}
+
+/* BATH */
+.brow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.brow:last-child{border-bottom:none}
+.blbl{font-size:12px;color:var(--muted);width:115px;flex-shrink:0}
+.btiers{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.tbtn{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif}
+.tbtn:hover{border-color:var(--border2)}
+.tbtn.tp{background:rgba(139,92,246,.14);border-color:#8b5cf6;color:#c4b5fd}
+.tbtn.ts{background:rgba(251,191,36,.1);border-color:var(--gold);color:var(--gold)}
+.tbtn.tb{background:rgba(100,116,139,.12);border-color:#475569;color:#94a3b8}
+.bamt{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;min-width:84px;text-align:right}
+.surplus{text-align:center;padding:10px 14px;border-radius:var(--r2);font-size:12px;font-weight:700;margin-top:12px}
+
+/* UPGRADE */
+.up2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.up2{grid-template-columns:1fr}}
+.upcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.upcard.next{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.025)}
+.up-tier{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin-bottom:5px}
+.up-rate{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin:4px 0 2px}
+.up-delta{font-size:12px;color:var(--ok);font-weight:600;margin-bottom:2px}
+.up-items{margin-top:14px}
+.up-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.up-item:last-child{border-bottom:none}
+.uk{color:var(--muted)}
+.uc{color:var(--text)}
+.un{color:var(--ok);font-weight:700}
+
+/* COMPARISON TABLE */
+.ctbl{width:100%;border-collapse:collapse}
+.ctbl th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.ctbl th:first-child{text-align:left}
+.ctbl td{padding:9px 12px;font-size:12px;text-align:center;border-bottom:1px solid var(--border);color:var(--muted)}
+.ctbl td:first-child{text-align:left;color:var(--text)}
+.ctbl td.ac{color:var(--text);font-weight:800}
+.ctbl tr:last-child td{border-bottom:none}
+.cbar-c{padding:7px 12px}
+.cbar-t{height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden}
+.cbar-f{height:100%;border-radius:4px}
+
+/* EMI ESTIMATOR */
+.emi-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-top:16px}
+.emi-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+@media(max-width:640px){.emi-grid{grid-template-columns:1fr}}
+.emi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--ok)}
+
+/* GOOD TO KNOW */
+.gtk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+@media(max-width:600px){.gtk-grid{grid-template-columns:1fr}}
+.gtk-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+.gtk-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.gtk-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px}
+.gtk-desc{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* INSIGHT */
+.ins{background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.13);border-radius:var(--r2);padding:12px 15px;font-size:12px;color:#fde68a;display:flex;gap:10px;line-height:1.55}
+
+/* ── HOME STORY ── */
+.story-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;margin-bottom:4px;position:relative;overflow:hidden}
+.story-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--r) 0 0 var(--r)}
+.story-icon{font-size:28px;margin-bottom:10px}
+.story-text{font-size:15px;line-height:1.8;color:var(--text);font-weight:400}
+.story-text strong{font-family:'Syne',sans-serif;font-weight:700}
+.story-highlights{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.story-hl{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:20px;padding:4px 11px;font-size:11px;font-weight:600;color:var(--text)}
+
+/* ── PAYMENT TIMELINE ── */
+.timeline-wrap{position:relative;padding:10px 0 0}
+.tl-track{position:absolute;top:22px;left:22px;right:22px;height:2px;background:var(--border);z-index:0}
+.tl-progress{position:absolute;top:22px;left:22px;height:2px;background:linear-gradient(90deg,var(--gold),var(--ok));z-index:1;transition:width .8s ease}
+.tl-steps{display:flex;justify-content:space-between;position:relative;z-index:2}
+.tl-step{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;flex:1;max-width:120px}
+.tl-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;transition:all .2s;flex-shrink:0}
+.tl-step.done .tl-dot{background:var(--ok);border-color:var(--ok);color:#07070a}
+.tl-step.active .tl-dot{background:var(--gold);border-color:var(--gold);color:#07070a;box-shadow:0 0 0 4px rgba(251,191,36,.18)}
+.tl-label{font-size:10px;font-weight:600;text-align:center;color:var(--muted);transition:color .2s;line-height:1.3}
+.tl-step.done .tl-label,.tl-step.active .tl-label{color:var(--text)}
+.tl-pct{font-size:11px;font-weight:800;text-align:center;color:var(--muted)}
+.tl-step.done .tl-pct,.tl-step.active .tl-pct{color:var(--gold)}
+.tl-detail{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-top:20px;transition:all .2s}
+.tl-detail-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:6px}
+.tl-detail-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.tl-detail-amt{display:flex;align-items:baseline;gap:8px}
+.tl-detail-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--gold)}
+.tl-detail-note{font-size:11px;color:var(--muted)}
+.tl-cumulative{margin-top:10px;font-size:11px;color:var(--muted)}
+
+/* ── AI CHAT WIDGET ── */
+.ai-fab{position:fixed;bottom:24px;right:24px;z-index:300;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#e879f9,#a78bfa);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 20px rgba(232,121,249,.35);transition:transform .2s,box-shadow .2s}
+.ai-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(232,121,249,.5)}
+.ai-fab.open{transform:scale(1.05)}
+.ai-window{position:fixed;bottom:88px;right:24px;z-index:300;width:360px;max-height:520px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);display:flex;flex-direction:column;box-shadow:0 16px 48px rgba(0,0,0,.5);transform:translateY(10px) scale(.97);opacity:0;pointer-events:none;transition:all .22s cubic-bezier(.4,0,.2,1)}
+.ai-window.open{transform:translateY(0) scale(1);opacity:1;pointer-events:all}
+@media(max-width:420px){.ai-window{width:calc(100vw - 32px);right:16px}}
+.ai-win-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:1px solid var(--border)}
+.ai-win-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.ai-badge{font-size:9px;background:rgba(232,121,249,.15);color:#e879f9;border:1px solid rgba(232,121,249,.3);padding:2px 7px;border-radius:20px;font-weight:700;letter-spacing:.04em;font-family:'DM Sans',sans-serif}
+.ai-close{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);border:none;cursor:pointer;color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.ai-close:hover{background:rgba(255,255,255,.12)}
+.ai-msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.ai-msg{max-width:85%;font-size:12px;line-height:1.6;padding:10px 13px;border-radius:12px;animation:fadeUp .2s ease}
+.ai-msg.bot{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.ai-msg.user{background:rgba(232,121,249,.12);border:1px solid rgba(232,121,249,.2);color:var(--text);align-self:flex-end;text-align:right;border-radius:12px 4px 12px 12px}
+.ai-msg.typing{opacity:.6}
+.ai-quick{padding:8px 16px 4px;display:flex;flex-wrap:wrap;gap:6px}
+.ai-chip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:10px;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.ai-chip:hover{border-color:rgba(232,121,249,.4);color:#e879f9}
+.ai-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border)}
+.ai-input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:var(--r2);padding:8px 12px;font-size:12px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.ai-input:focus{border-color:rgba(232,121,249,.4)}
+.ai-input::placeholder{color:var(--muted2)}
+.ai-send{width:32px;height:32px;border-radius:var(--r2);background:linear-gradient(135deg,#e879f9,#a78bfa);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:opacity .15s;align-self:center}
+.ai-send:hover{opacity:.85}
+.ai-send:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── WHATSAPP ── */
+.wa-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);border-radius:var(--r2);padding:8px 16px;font-size:12px;font-weight:600;color:#25d166;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;text-decoration:none}
+.wa-btn:hover{background:rgba(37,211,102,.18);border-color:rgba(37,211,102,.4)}
+
+/* ── COUNTUP ── */
+.cu{transition:color .25s}
+
+/* PRINT STYLES */
+@media print{
+  .hdr,.jnav,.conn,.print-btn,.sbtn,.tbtn,.floor-chip,.cbs-toggle,.warn-banner,.ai-fab,.ai-window,.wa-btn{display:none!important}
+  body{background:#fff;color:#111}
+  .wrap{padding:0}
+  .jsec{padding:20px 0 0}
+  .hcell,.wcard,.card,.sim-card,.cbs-card,.emi-card,.gtk-item,.story-card,.tl-detail{background:#f8f8f8!important;border-color:#ddd!important}
+  .muted,.prog-l,.hc-note,.wrate,.cbs-desc,.wsub,.wtier,.pt-sub,.bua-unit,.su,.cbs-item-ds,.gtk-desc,.leg-n{color:#555!important}
+  .text{color:#111!important}
+  .prog-track,.cbar-t{background:#e0e0e0!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="brand">
+      <div class="brand-logo">Homesutra<span>Pro</span></div>
+      <div class="brand-sep"></div>
+      <div class="brand-sub">Wallet Planner</div>
+    </div>
+    <div class="hdr-right">
+      <button class="print-btn" onclick="window.print()">🖨 Print</button>
+      <button class="wa-btn" onclick="shareWhatsApp()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.526 5.855L0 24l6.335-1.506A11.956 11.956 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.914a9.896 9.896 0 01-5.032-1.371l-.36-.214-3.734.887.93-3.638-.235-.374A9.862 9.862 0 012.086 12C2.086 6.525 6.525 2.086 12 2.086S21.914 6.525 21.914 12 17.475 21.914 12 21.914z"/></svg>
+        Share summary
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="jnav">
+  <div class="jnav-in">
+    <div class="jstep active" onclick="goTo('s1')" id="nav1"><div class="jnum">1</div>Configure</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s2')" id="nav2"><div class="jnum">2</div>Choose package</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s3')" id="nav3"><div class="jnum">3</div>Investment</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s4')" id="nav4"><div class="jnum">4</div>Budget split</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s5')" id="nav5"><div class="jnum">5</div>Wallets</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s6')" id="nav6"><div class="jnum">6</div>Customise</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s7')" id="nav7"><div class="jnum">7</div>Compare</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s8')" id="nav8"><div class="jnum">8</div>Good to know</div>
+    <div class="jsep"></div>
+    <div class="jstep" onclick="goTo('s9')" id="nav9"><div class="jnum">9</div>Payment timeline</div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ══ STEP 1 — CONFIGURE ══ -->
+<section class="jsec" id="s1">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(251,191,36,.14);color:var(--gold)">1</div>
+    <div>
+      <div class="jsec-t">Configure your project</div>
+      <div class="jsec-s">Set built-up area and layout — all wallet amounts update live as you adjust</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:10px">
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:8px">Quick floor configuration</div>
+    <div class="floor-grid" id="floorChips">
+      <button class="floor-chip" onclick="applyFloor(1000,2,1,'G')">G · ~1,000 sqft</button>
+      <button class="floor-chip" onclick="applyFloor(2000,3,2,'G+1')">G+1 · ~2,000 sqft</button>
+      <button class="floor-chip on" onclick="applyFloor(2500,4,3,'G+1')">G+1+Terrace · ~2,500 sqft</button>
+      <button class="floor-chip" onclick="applyFloor(3500,5,4,'G+2')">G+2 · ~3,500 sqft</button>
+      <button class="floor-chip" onclick="applyFloor(5000,6,5,'G+3')">G+3 · ~5,000 sqft</button>
+      <button class="floor-chip" onclick="clearFloor()">Custom ✏</button>
+    </div>
+  </div>
+
+  <div class="sim-card">
+    <div class="sim-grid">
+      <div class="sim-group">
+        <label>Built-up Area (BUA)</label>
+        <div class="bua-row"><div class="bua-val" id="buaDisp">2,500</div><div class="bua-unit">sqft</div></div>
+        <input type="range" id="buaSl" min="1000" max="6000" step="100" value="2500">
+        <div class="rng-lbl"><span>1,000</span><span>3,500</span><span>6,000 sqft</span></div>
+      </div>
+      <div class="sim-group">
+        <label>Bathrooms</label>
+        <div class="stepper">
+          <button class="sbtn" id="bMinus">−</button>
+          <div class="sv" id="bVal">4</div>
+          <button class="sbtn" id="bPlus">+</button>
+          <span class="su">nos.</span>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:8px">1 – 8 bathrooms</div>
+      </div>
+      <div class="sim-group">
+        <label>Bedrooms</label>
+        <div class="stepper">
+          <button class="sbtn" id="rMinus">−</button>
+          <div class="sv" id="rVal">3</div>
+          <button class="sbtn" id="rPlus">+</button>
+          <span class="su">nos.</span>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:8px">1 – 8 bedrooms</div>
+      </div>
+    </div>
+  </div>
+  <div class="derived-pill" id="derivedPill">
+    🚪 <strong id="derivedDoorsVal">8 internal doors</strong> included &nbsp;·&nbsp; Bathroom doors + Bedroom doors + 1 additional door
+  </div>
+  <div class="warn-banner" id="warnBanner">
+    <span>⚠️</span>
+    <span id="warnText">For best results with the selected package, a minimum BUA of 1,700 sqft is recommended with this configuration.</span>
+  </div>
+</section>
+
+<!-- ══ STEP 2 — PACKAGE ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s2">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(56,189,248,.14);color:var(--info)">2</div>
+    <div>
+      <div class="jsec-t">Choose your package</div>
+      <div class="jsec-s">Select the specification tier — all wallets update for your exact project size above</div>
+    </div>
+  </div>
+  <div class="ptabs" id="pkgTabs"></div>
+</section>
+
+<!-- ══ HOME STORY ══ -->
+<div id="homeStory"></div>
+
+<!-- ══ STEP 3 — INVESTMENT ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s3">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(34,197,94,.14);color:var(--ok)">3</div>
+    <div>
+      <div class="jsec-t">Your investment summary</div>
+      <div class="jsec-s">Total cost overview for your configuration — grey structure is fixed at ₹1,100/sqft + Taxes for all packages</div>
+    </div>
+  </div>
+  <div id="heroSec"></div>
+  <div class="str-panel">
+    <div class="str-row">
+      <div class="str-blk">
+        <div class="hc-lbl">Grey structure rate</div>
+        <div class="str-rate">₹1,100<span style="font-size:15px;font-weight:500">/sqft</span></div>
+        <div class="str-tax">+ Taxes applicable</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6">Fixed for all packages.<br>Structural materials + execution included.</div>
+      </div>
+      <div class="str-blk">
+        <div class="hc-lbl">Your structure cost</div>
+        <div class="str-rate" id="strAmt">—</div>
+        <div class="str-tax">+ Taxes</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px" id="strBasis">—</div>
+      </div>
+      <div class="str-blk" style="flex:2;min-width:220px">
+        <div class="hc-lbl">What your package rate covers</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.75">Your package investment includes the grey structure plus all finishing materials, fittings, doors, windows, electrical, utilities, and complete Build &amp; Delivery Services — everything from first brick to handover key.</div>
+      </div>
+    </div>
+    <div class="str-tags">
+      <div class="stag"><div class="stag-d"></div>RCC framework</div>
+      <div class="stag"><div class="stag-d"></div>Columns & beams</div>
+      <div class="stag"><div class="stag-d"></div>Brickwork & masonry</div>
+      <div class="stag"><div class="stag-d"></div>Foundations</div>
+      <div class="stag"><div class="stag-d"></div>Roof slab</div>
+      <div class="stag"><div class="stag-d"></div>Staircase structure</div>
+      <div class="stag"><div class="stag-d"></div>External plastering</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STEP 4 — BUDGET SPLIT ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s4">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(249,115,22,.14);color:#F97316">4</div>
+    <div>
+      <div class="jsec-t">How your budget is allocated</div>
+      <div class="jsec-s">Every rupee of your package investment distributed across wallets — derived from actual specification rates</div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="hc-lbl" style="margin-bottom:14px">Wallet split</div>
+      <div class="donut-wrap"><canvas id="donutC"></canvas>
+        <div class="donut-mid"><div class="dv" id="dTot">—</div><div class="dl">Total budget</div></div>
+      </div>
+      <div class="leg" id="donutLeg"></div>
+    </div>
+    <div class="card">
+      <div class="hc-lbl" style="margin-bottom:14px">Allocation bars</div>
+      <div id="wBars"></div>
+      <div class="ins" style="margin-top:14px"><span style="flex-shrink:0">💡</span><span id="wInsight"></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="hc-lbl" style="margin-bottom:10px">Proportional flow — width = share of total</div>
+    <div class="fbar" id="fBar"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px" id="fLeg"></div>
+  </div>
+  <div class="verified-strip" id="verifiedStrip">
+    <div class="vs-label">✓ Budget verified — all wallets reconcile to total investment</div>
+    <div class="vs-val" id="vsTotal">—</div>
+  </div>
+</section>
+
+<!-- ══ STEP 5 — WALLETS ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s5">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(251,191,36,.14);color:var(--gold)">5</div>
+    <div>
+      <div class="jsec-t">Individual wallet breakdown</div>
+      <div class="jsec-s">Each cost head — allocation percentage, specification level, and sub-component split</div>
+    </div>
+  </div>
+  <div class="wgrid" id="walletCards"></div>
+  <div style="margin-top:13px" id="cbsSection"></div>
+</section>
+
+<!-- ══ STEP 6 — CUSTOMISE ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s6">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(139,92,246,.14);color:#a78bfa">6</div>
+    <div>
+      <div class="jsec-t">Customise your sanitary wallet</div>
+      <div class="jsec-s">Reassign quality tiers per bathroom — total stays within the same wallet</div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div>
+        <div class="hc-lbl" style="margin-bottom:5px">Total sanitary wallet</div>
+        <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800" id="rTotal">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px" id="rBasis">—</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hc-lbl" style="margin-bottom:6px">Tier multipliers (illustrative)</div>
+        <div style="display:flex;gap:12px;font-size:11px">
+          <span style="color:#c4b5fd">● Premium ×1.8</span>
+          <span style="color:var(--gold)">● Standard ×1.0</span>
+          <span style="color:#94a3b8">● Basic ×0.55</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <button class="tbtn ts" id="vBef" onclick="setView('before')">Uniform standard</button>
+      <button class="tbtn" id="vAft" onclick="setView('after')">Master upgrade + basic common</button>
+    </div>
+    <div id="redistRows"></div>
+    <div class="prog" style="margin-top:14px">
+      <div class="prog-lbl"><span class="prog-l">Wallet utilisation</span><span id="rPct" class="prog-r">—</span></div>
+      <div class="prog-track"><div class="prog-fill" id="rBar" style="width:0%"></div></div>
+    </div>
+    <div class="surplus" id="rSurplus"></div>
+    <div class="ins" style="margin-top:12px"><span style="flex-shrink:0">💡</span><span>Upgrade the master bathroom to Premium and shift common bathrooms to Basic — the total stays within the same wallet. Channel the savings toward better fixtures in the spaces that matter most.</span></div>
+  </div>
+</section>
+
+<!-- ══ STEP 7 — COMPARE ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s7">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(34,197,94,.14);color:var(--ok)">7</div>
+    <div>
+      <div class="jsec-t">Compare & decide</div>
+      <div class="jsec-s">Upgrade view, full side-by-side comparison, and EMI reference — same project, all four tiers</div>
+    </div>
+  </div>
+  <div id="upgradeSec" style="margin-bottom:20px"></div>
+  <div class="card" style="overflow-x:auto;margin-bottom:16px">
+    <div class="hc-lbl" style="margin-bottom:14px">All packages — side by side</div>
+    <table class="ctbl" id="cmpTable"></table>
+  </div>
+  <!-- EMI ESTIMATOR -->
+  <div class="emi-card">
+    <div class="hc-lbl" style="margin-bottom:14px">Home loan EMI reference <span style="font-size:10px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">— illustrative only, not a loan offer</span></div>
+    <div class="emi-grid">
+      <div>
+        <div class="hc-lbl" style="margin-bottom:6px">Loan amount (% of total)</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:6px" id="emiLoanAmt">—</div>
+        <input type="range" id="emiPct" min="50" max="90" step="5" value="80">
+        <div class="rng-lbl"><span>50%</span><span id="emiPctLabel">80%</span><span>90%</span></div>
+      </div>
+      <div>
+        <div class="hc-lbl" style="margin-bottom:6px">Interest rate (p.a.)</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:6px" id="emiRateLbl">8.5%</div>
+        <input type="range" id="emiRate" min="7" max="12" step="0.5" value="8.5">
+        <div class="rng-lbl"><span>7%</span><span>12%</span></div>
+      </div>
+      <div>
+        <div class="hc-lbl" style="margin-bottom:6px">Loan tenure</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:6px" id="emiTenureLbl">20 years</div>
+        <input type="range" id="emiTenure" min="5" max="30" step="5" value="20">
+        <div class="rng-lbl"><span>5 yr</span><span>30 yr</span></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.18);border-radius:var(--r2);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="hc-lbl" style="margin-bottom:5px">Estimated monthly EMI</div>
+        <div class="emi-val" id="emiResult">—</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">Approximate · actual EMI depends on bank, eligibility & processing charges</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hc-lbl" style="margin-bottom:5px">Total interest outgo</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--warn)" id="emiInterest">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STEP 9 — PAYMENT TIMELINE ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s9">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(251,191,36,.14);color:var(--gold)">9</div>
+    <div>
+      <div class="jsec-t">Stage-wise payment timeline</div>
+      <div class="jsec-s">Typical construction milestones and payment schedule — click any stage to see details</div>
+    </div>
+  </div>
+  <div class="card">
+    <div id="tlWrap"></div>
+  </div>
+</section>
+
+<!-- ══ STEP 10 — GOOD TO KNOW ══ -->
+<div class="conn">↓ ↓ ↓</div>
+<section class="jsec" id="s8">
+  <div class="jsec-hd">
+    <div class="jsec-n" style="background:rgba(56,189,248,.14);color:var(--info)">10</div>
+    <div>
+      <div class="jsec-t">Good to know</div>
+      <div class="jsec-s">Key client information — what's covered, how it works, and what to expect</div>
+    </div>
+  </div>
+  <div class="gtk-grid">
+    <div class="gtk-item">
+      <div class="gtk-icon">📋</div>
+      <div>
+        <div class="gtk-title">All amounts are exclusive of taxes</div>
+        <div class="gtk-desc">GST and other applicable taxes are charged separately on all package components as per government regulations at the time of invoice.</div>
+      </div>
+    </div>
+    <div class="gtk-item">
+      <div class="gtk-icon">🏗</div>
+      <div>
+        <div class="gtk-title">Grey structure is the same across all tiers</div>
+        <div class="gtk-desc">All packages use the same grey structure rate of ₹1,100/sqft. The package upgrade cost goes entirely toward better finishes, fittings, and service quality.</div>
+      </div>
+    </div>
+    <div class="gtk-item">
+      <div class="gtk-icon">🪙</div>
+      <div>
+        <div class="gtk-title">Stage-wise payment structure</div>
+        <div class="gtk-desc">Payments are typically linked to construction milestones — foundation, slab, brickwork, finishing, and handover — ensuring you pay as work progresses.</div>
+      </div>
+    </div>
+    <div class="gtk-item">
+      <div class="gtk-icon">🔄</div>
+      <div>
+        <div class="gtk-title">Upgrades within a package are possible</div>
+        <div class="gtk-desc">Individual specification items can be upgraded at cost differential. For example, a premium bathroom in an Aarambh package is possible at an additional charge.</div>
+      </div>
+    </div>
+    <div class="gtk-item">
+      <div class="gtk-icon">📐</div>
+      <div>
+        <div class="gtk-title">BUA vs plot area</div>
+        <div class="gtk-desc">Built-up area (BUA) is the total constructed area across all floors. Rates apply to BUA, not plot area. Your project manager will help calculate BUA accurately from your floor plan.</div>
+      </div>
+    </div>
+    <div class="gtk-item">
+      <div class="gtk-icon">🛡</div>
+      <div>
+        <div class="gtk-title">Post-construction warranty</div>
+        <div class="gtk-desc">All packages include a defect liability period post-handover. Structural concerns and waterproofing issues during the warranty period are addressed at no additional cost.</div>
+      </div>
+    </div>
+    <div class="gtk-item">
+      <div class="gtk-icon">💡</div>
+      <div>
+        <div class="gtk-title">Wallet figures are indicative</div>
+        <div class="gtk-desc">The budget allocations shown are computed from standard specification rates and typical area ratios. Your actual project cost will be confirmed through a detailed estimate prepared by your project manager.</div>
+      </div>
+    </div>
+    <div class="gtk-item">
+      <div class="gtk-icon">🤝</div>
+      <div>
+        <div class="gtk-title">Your dedicated project manager</div>
+        <div class="gtk-desc">From the day you sign, a dedicated PM is assigned to your home. They coordinate design, procurement, site execution, quality checks, and client communication — all in one place.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// PACKAGE DATA — exact rates from specification document
+// Puja room door cost added for SAMPOORNA & UTKRISHT
+// ════════════════════════════════════════════════════════
+const PKG = {
+  AARAMBH: {
+    tier:'Entry',    color:'#F97316', sub:'Smart start',   sellRate:1589,
+    flLiv:40,  flRoom:40,  flBal:40,  flStair:90,  flPark:40,  paintPsf:15, dadoPsf:40,
+    bathRate:20000, bathAcc:0,     solarHtr:false,
+    mainDoor:12000, intDoor:8000,  pujaPerSqft:0,
+    winRate:270,  grillKg:150,
+    elecPsf:80,   acRft:0,   acRpRft:0,   swRpPt:320,
+    stairRail:350, balRail:400,  fabKg:150,
+    tankCost:5000, sumpCost:25000, gasCost:0,
+  },
+  RACHNA: {
+    tier:'Standard', color:'#EF4444', sub:'Most popular', sellRate:1689,
+    flLiv:60,  flRoom:50,  flBal:60,  flStair:120, flPark:50,  paintPsf:20, dadoPsf:60,
+    bathRate:30000, bathAcc:0,     solarHtr:false,
+    mainDoor:18000, intDoor:12000, pujaPerSqft:0,
+    winRate:450,  grillKg:200,
+    elecPsf:100,  acRft:30,  acRpRft:400, swRpPt:480,
+    stairRail:900, balRail:1200, fabKg:200,
+    tankCost:5000, sumpCost:25000, gasCost:0,
+  },
+  SAMPOORNA: {
+    tier:'Premium',  color:'#22c55e', sub:'Best balance', sellRate:1889,
+    flLiv:90,  flRoom:80,  flBal:80,  flStair:150, flPark:70,  paintPsf:28, dadoPsf:80,
+    bathRate:45000, bathAcc:7000,  solarHtr:true,
+    mainDoor:30000, intDoor:18000, pujaPerSqft:10, // ₹20,000 per 2,000 sqft
+    winRate:600,  grillKg:300,
+    elecPsf:130,  acRft:50,  acRpRft:400, swRpPt:720,
+    stairRail:1400, balRail:1800, fabKg:300,
+    tankCost:10000, sumpCost:35000, gasCost:15000,
+  },
+  UTKRISHT: {
+    tier:'Luxury',   color:'#a78bfa', sub:'Top specification', sellRate:2089,
+    flLiv:200, flRoom:100, flBal:90,  flStair:200, flPark:70,  paintPsf:40, dadoPsf:90,
+    bathRate:65000, bathAcc:10000, solarHtr:true,
+    mainDoor:40000, intDoor:25000, pujaPerSqft:12, // ₹24,000 per 2,000 sqft
+    winRate:900,  grillKg:500,
+    elecPsf:180,  acRft:100, acRpRft:400, swRpPt:1100,
+    stairRail:1800, balRail:2000, fabKg:500,
+    tankCost:10000, sumpCost:45000, gasCost:15000,
+  }
+};
+const GREY=1100, PKEYS=['AARAMBH','RACHNA','SAMPOORNA','UTKRISHT'];
+const GRILL_RATE=130, FAB_RATE=130, SW_PTS_PER_1K=36;
+
+const WALLETS=[
+  {k:'str',  name:'Grey Structure',            icon:'🏗', color:'#F97316'},
+  {k:'fin',  name:'Finishes & Flooring',        icon:'🪵', color:'#FBBF24'},
+  {k:'san',  name:'Sanitary & CP Fittings',     icon:'🚿', color:'#38bdf8'},
+  {k:'dw',   name:'Doors & Windows',            icon:'🚪', color:'#34d399'},
+  {k:'elec', name:'Electrical & Wiring',        icon:'⚡', color:'#a78bfa'},
+  {k:'util', name:'Utilities & Infrastructure', icon:'🔧', color:'#94a3b8'},
+  {k:'cbs',  name:'Build & Delivery Services',  icon:'🏢', color:'#e879f9'},
+];
+
+const CBS_ITEMS=[
+  {i:'👷',n:'Labour & Execution',             d:'All skilled and semi-skilled trades — masonry, tiling, plastering, plumbing, electrical, painting, and carpentry across all stages'},
+  {i:'📐',n:'Design & Architectural Charges', d:'Architectural working drawings, interior design consultation, and structural engineering coordination throughout the project'},
+  {i:'🧑‍💼',n:'Dedicated Project Manager',     d:'Your single point of contact assigned exclusively to your project — coordinates site, vendors, and client communication end-to-end'},
+  {i:'📋',n:'Project Management',             d:'Site scheduling, subcontractor management, material procurement planning, and milestone tracking from start to handover'},
+  {i:'🚚',n:'Logistics',                      d:'Material sourcing, on-time transport to site, on-site storage management, and supply chain coordination'},
+  {i:'🔒',n:'Security & Surveillance',        d:'On-site security personnel and monitoring during construction to ensure material and site safety at all times'},
+  {i:'📅',n:'Site Visits & Reporting',        d:'Regular client site visits with stage-wise progress documentation and structured updates at every milestone'},
+  {i:'🛡',n:'Warranty & Guarantee',           d:'Post-handover defect liability coverage, structural warranty, and waterproofing guarantee as per agreed terms'},
+  {i:'✅',n:'Quality Assurance',               d:'Multi-stage quality inspections, material verification, snagging resolution, and pre-handover sign-off checks'},
+  {i:'📜',n:'Statutory & Approval Support',   d:'Drawing preparation for plan sanction, regulatory compliance documentation, and submission support as required'},
+];
+
+// ─── STATE ───────────────────────────────────────────────
+let cur='AARAMBH', bua=2500, baths=4, bedrooms=3;
+let redistTiers=Array(4).fill('standard');
+let donutChart=null, cbsOpen=false;
+const intDoors=()=>baths+bedrooms+1;
+
+// ─── CALC ────────────────────────────────────────────────
+function calc(pkg,b,ba,br){
+  const p=PKG[pkg];
+  const d=ba+br+1;
+  const lA=b*.25,rA=b*.55,baA=b*.08,sA=b*.04,pkA=b*.08,wA=b*.10;
+  const wallA=b*2.0, stRft=b*.016, blRft=b*.018;
+
+  const str=Math.round(GREY*b);
+
+  const floor=Math.round(lA*p.flLiv+rA*p.flRoom+baA*p.flBal+sA*p.flStair+pkA*p.flPark);
+  const paint=Math.round(wallA*p.paintPsf);
+  const kitDado=Math.round(20*p.dadoPsf);
+  const fin=floor+paint+kitDado;
+
+  const sanBase=ba*p.bathRate;
+  const sanDado=Math.round(ba*55*p.dadoPsf);
+  const sanAcc=ba*p.bathAcc;
+  const solar=p.solarHtr?25000:0;
+  const san=sanBase+sanDado+sanAcc+solar;
+
+  const winCost=Math.round(wA*p.winRate);
+  const grillCost=Math.round((b/1000)*p.grillKg*GRILL_RATE);
+  const pujaD=Math.round(b*p.pujaPerSqft);
+  const doorCost=p.mainDoor+d*p.intDoor+pujaD;
+  const dw=winCost+grillCost+doorCost;
+
+  const elecBase=Math.round(b*p.elecPsf);
+  const swPts=Math.round((b/1000)*SW_PTS_PER_1K);
+  const swCost=swPts*p.swRpPt;
+  const acCost=Math.round(p.acRft*p.acRpRft);
+  const elec=elecBase+swCost+acCost;
+
+  const railCost=Math.round(stRft*p.stairRail+blRft*p.balRail);
+  const fabCost=Math.round((b/1000)*p.fabKg*FAB_RATE);
+  const util=p.tankCost+p.sumpCost+p.gasCost+railCost+fabCost;
+
+  const tot=Math.round(p.sellRate*b);
+  const specSum=str+fin+san+dw+elec+util;
+  const cbsRaw=tot-specSum;
+  const cbs=Math.max(0,cbsRaw);
+
+  return{tot,str,fin,san,dw,elec,util,cbs,cbsRaw,specSum,
+    floor,paint,kitDado,winCost,grillCost,doorCost,pujaD,d,
+    elecBase,swCost,swPts,acCost,
+    sanBase,sanDado,sanAcc,solar,railCost,fabCost};
+}
+
+// ─── BUA THRESHOLD WARNING ───────────────────────────────
+function minBuaFor(pkg,ba,br){
+  // Find smallest BUA (step 100) where cbsRaw >= 0
+  for(let b=1000;b<=6000;b+=100){
+    const w=calc(pkg,b,ba,br);
+    if(w.cbsRaw>=0) return b;
+  }
+  return 1000;
+}
+
+// ─── FORMATTERS ──────────────────────────────────────────
+const fl=n=>{
+  n=Math.round(n);
+  if(n===0) return '—';
+  if(n<0) return '-₹'+Math.abs(n/1000).toFixed(0)+'K';
+  return n>=100000?'₹'+(n/100000).toFixed(2).replace(/\.?0+$/,'')+'L':'₹'+(n/1000).toFixed(0)+'K';
+};
+const fi=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const pct=(a,b)=>b===0?0:Math.round(a/b*100);
+const kl=k=>k.charAt(0)+k.slice(1).toLowerCase();
+
+// ─── EMI CALC ────────────────────────────────────────────
+function calcEmi(principal, annualRate, years){
+  const r=annualRate/100/12, n=years*12;
+  if(r===0) return principal/n;
+  return principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+}
+function renderEmi(){
+  const w=calc(cur,bua,baths,bedrooms);
+  const pctVal=+document.getElementById('emiPct').value;
+  const rate=+document.getElementById('emiRate').value;
+  const tenure=+document.getElementById('emiTenure').value;
+  const loan=Math.round(w.tot*pctVal/100);
+  const emi=Math.round(calcEmi(loan,rate,tenure));
+  const totalPay=emi*tenure*12;
+  const interest=totalPay-loan;
+  document.getElementById('emiLoanAmt').textContent=fl(loan);
+  document.getElementById('emiPctLabel').textContent=pctVal+'%';
+  document.getElementById('emiRateLbl').textContent=rate+'%';
+  document.getElementById('emiTenureLbl').textContent=tenure+' years';
+  document.getElementById('emiResult').textContent=fi(emi)+'/mo';
+  document.getElementById('emiInterest').textContent=fl(interest);
+}
+
+// ─── TABS ─────────────────────────────────────────────────
+function renderTabs(){
+  document.getElementById('pkgTabs').innerHTML=PKEYS.map(k=>{
+    const p=PKG[k],on=k===cur?'on':'';
+    return`<button class="ptab ${on}" style="--pc:${p.color}" onclick="setPkg('${k}')">
+      <div class="pt-tier"><span class="pdot"></span>${p.tier}</div>
+      <div class="pt-name">${kl(k)}</div>
+      <div class="pt-rate">₹${p.sellRate.toLocaleString('en-IN')}/sqft + Taxes</div>
+      <div class="pt-sub">${p.sub}</div>
+      <div class="pt-chk">✓</div>
+    </button>`;
+  }).join('');
+}
+
+// ─── HERO ─────────────────────────────────────────────────
+function renderHero(){
+  const w=calc(cur,bua,baths,bedrooms),p=PKG[cur];
+  document.getElementById('heroSec').innerHTML=`
+    <div class="hero-grid" style="--pkc:${p.color}">
+      <div class="hcell ft">
+        <div class="hc-lbl">Package rate</div>
+        <div><span class="hc-rate" style="color:${p.color}">₹${p.sellRate.toLocaleString('en-IN')}</span><span class="hc-tax">/ sqft + Taxes</span></div>
+        <div class="hc-note">${p.tier} · ${kl(cur)} · All-inclusive</div>
+      </div>
+      <div class="hcell">
+        <div class="hc-lbl">Total investment</div>
+        <div class="hc-val">${fl(w.tot)}</div>
+        <div class="hc-note">${bua.toLocaleString()} sqft BUA · + Taxes</div>
+      </div>
+      <div class="hcell">
+        <div class="hc-lbl">Sanitary per bathroom</div>
+        <div class="hc-val">${fi(PKG[cur].bathRate)}</div>
+        <div class="hc-note">${p.tier} spec · ${baths} bathrooms</div>
+      </div>
+      <div class="hcell">
+        <div class="hc-lbl">Doors in your layout</div>
+        <div class="hc-val">${w.d} nos.</div>
+        <div class="hc-note">${baths} bath + ${bedrooms} bed + 1 additional</div>
+      </div>
+    </div>`;
+  document.getElementById('strAmt').textContent=fl(w.str);
+  document.getElementById('strBasis').textContent=`₹1,100 × ${bua.toLocaleString()} sqft`;
+}
+
+// ─── BUA WARNING ─────────────────────────────────────────
+function updateWarning(){
+  const w=calc(cur,bua,baths,bedrooms);
+  const banner=document.getElementById('warnBanner');
+  if(w.cbsRaw<0){
+    const minB=minBuaFor(cur,baths,bedrooms);
+    document.getElementById('warnText').textContent=
+      `For the ${PKG[cur].tier} package with ${baths} bathrooms and ${bedrooms} bedrooms, a minimum of ${minB.toLocaleString()} sqft BUA is recommended for this configuration.`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+// ─── DERIVED DOORS LABEL ──────────────────────────────────
+function updateDerivedDoors(){
+  const d=intDoors();
+  const el=document.getElementById('derivedDoorsVal');
+  if(el) el.textContent=`${d} internal door${d!==1?'s':''}`;
+}
+
+// ─── DONUT ────────────────────────────────────────────────
+function renderDonut(){
+  const w=calc(cur,bua,baths,bedrooms);
+  const vals=WALLETS.map(wt=>w[wt.k]||0);
+  const cols=WALLETS.map(wt=>wt.color);
+  document.getElementById('dTot').textContent=fl(w.tot);
+  const ctx=document.getElementById('donutC').getContext('2d');
+  if(donutChart){donutChart.data.datasets[0].data=vals;donutChart.update('active');}
+  else{donutChart=new Chart(ctx,{type:'doughnut',
+    data:{labels:WALLETS.map(wt=>wt.name),datasets:[{data:vals,backgroundColor:cols,borderWidth:0,hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:true,cutout:'64%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fl(c.raw)+' ('+pct(c.raw,w.tot)+'%)'}}}
+    }
+  });}
+  // Normalize pcts to sum to exactly 100 (fix rounding off-by-one)
+  const rawPcts=vals.map(v=>pct(v,w.tot));
+  const sumP=rawPcts.reduce((a,b)=>a+b,0);
+  const diff=100-sumP;
+  if(diff!==0){const maxI=rawPcts.indexOf(Math.max(...rawPcts));rawPcts[maxI]+=diff;}
+  document.getElementById('donutLeg').innerHTML=WALLETS.map((wt,i)=>`
+    <div class="lr">
+      <div class="ls" style="background:${wt.color}"></div>
+      <div class="ln">${wt.name}</div>
+      <div class="lv">${vals[i]>0?fl(vals[i]):'—'}</div>
+      <div class="lp">${rawPcts[i]}%</div>
+    </div>`).join('');
+}
+
+// ─── WALLET BARS ──────────────────────────────────────────
+function renderWalletBars(){
+  const w=calc(cur,bua,baths,bedrooms);
+  const rawPcts=WALLETS.map(wt=>pct(w[wt.k]||0,w.tot));
+  const sumP=rawPcts.reduce((a,b)=>a+b,0);
+  const diff=100-sumP;
+  if(diff!==0){const maxI=rawPcts.indexOf(Math.max(...rawPcts));rawPcts[maxI]+=diff;}
+  document.getElementById('wBars').innerHTML=WALLETS.map((wt,i)=>`
+    <div class="prog">
+      <div class="prog-lbl">
+        <span class="prog-l">${wt.name}</span>
+        <span class="prog-r">${(w[wt.k]||0)>0?fl(w[wt.k]||0)+' · ':''} ${rawPcts[i]}%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${rawPcts[i]}%;background:${wt.color}"></div></div>
+    </div>`).join('');
+  const sP=pct(w.str,w.tot),cbsP=pct(w.cbs,w.tot);
+  document.getElementById('wInsight').innerHTML=
+    `Grey structure is <strong>${sP}%</strong> of total investment. Build &amp; Delivery Services — labour, design, project management, logistics, security, site visits, and warranty — is <strong>${cbsP}%</strong>, reflecting the full end-to-end delivery embedded in your package.`;
+}
+
+// ─── FLOW BAR ─────────────────────────────────────────────
+function renderFlow(){
+  const w=calc(cur,bua,baths,bedrooms);
+  const sh=['Structure','Finishes','Sanitary','Doors/Win','Electrical','Utilities','Build & Del'];
+  // Only render segments with pct > 0 (fix ghost sliver bug)
+  const segs=WALLETS.map((wt,i)=>({wt,v:w[wt.k]||0,i})).filter(s=>s.v>0);
+  const totV=segs.reduce((a,s)=>a+s.v,0);
+  document.getElementById('fBar').innerHTML=segs.map(({wt,v,i})=>{
+    const p2=pct(v,totV);
+    return`<div class="fseg" style="flex:${Math.max(p2,1)};background:${wt.color};color:#07070a" title="${wt.name}: ${fl(v)} (${p2}%)">
+      <div class="fn">${p2>7?sh[i]:''}</div><div class="fp">${p2>5?p2+'%':''}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('fLeg').innerHTML=segs.map(({wt,v,i})=>{
+    const p2=pct(v,totV);
+    return`<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)">
+      <div style="width:8px;height:8px;border-radius:2px;background:${wt.color};flex-shrink:0"></div>${sh[i]} ${p2}%
+    </div>`;
+  }).join('');
+}
+
+// ─── VERIFIED STRIP ───────────────────────────────────────
+function renderVerifiedStrip(){
+  const w=calc(cur,bua,baths,bedrooms);
+  document.getElementById('vsTotal').textContent=fl(w.tot)+' + Taxes';
+}
+
+// ─── WALLET CARDS ─────────────────────────────────────────
+function renderWalletCards(){
+  const w=calc(cur,bua,baths,bedrooms),p=PKG[cur],ci=PKEYS.indexOf(cur);
+  const steels  =['Fe 550D Moyra','Moyra','JSW / TATA','JSW / TATA'];
+  const cements =['43 grade PPC','Ultratech','Ultratech / ACC','Ultratech / ACC'];
+  const rccs    =['M20/M25','M25','M25/M30','M30'];
+  const bathBr  =['Hindware / Jaquar Essco','Jaquar','Jaquar','Grohe'];
+  const cpvc    =['Kasta/Kelvin','Supreme / Ashirvad','Astral','Astral'];
+  const winType =['Aluminium 3-track','Domal section','UPVC','UPVC'];
+  const swBr    =['Anchor Ziva','Anchor Roma Classic','Anchor Roma Plus / Legrand Myrius','Legrand Lyncus / GM'];
+  const pintInt =['JK Putty + Tractor Emulsion','Tractor Shyne','Apcolite Premium','Royale Luxury'];
+  const pintExt =['Ace Exterior Emulsion','Apex Exterior','Apex Exterior','Apex Ultima'];
+  const tankSp  =['1,000L · 4-layer','1,000L · 6-layer','2,000L · 10-layer','2,000L · 10-layer'];
+  const sumpSp  =['4,000L','4,000L','6,000L','8,000L'];
+  const doorMn  =['Flush + laminate','Flush + laminate','Veneer door & frame','Teak door & frame'];
+  const doorIn  =['Membrane / Flush','Membrane / Flush','Flush with veneer','Flush with veneer'];
+
+  // Safe bar pct: compute % per sub-item, adjust last to force sum=100
+  const safeBars=(items)=>{
+    const ps=items.map(b=>b.pct);
+    const s=ps.reduce((a,b)=>a+b,0);
+    if(s===0||s===100) return items;
+    const diff=100-s, maxI=ps.indexOf(Math.max(...ps));
+    return items.map((b,i)=>i===maxI?{...b,pct:b.pct+diff}:b);
+  };
+
+  const defs=[
+    {
+      wt:WALLETS[0],amt:w.str,
+      rate:`Structural frame, brickwork, slab & plastering`,
+      tags:[steels[ci],cements[ci],`RCC ${rccs[ci]}`,'Fly ash + Standard Red bricks'],
+      bars:safeBars([{l:'RCC framework · columns · beams',pct:38},{l:'Brickwork & masonry',pct:25},{l:'Foundation & footings',pct:20},{l:'Roof slab & staircase',pct:17}])
+    },
+    {
+      wt:WALLETS[1],amt:w.fin,
+      rate:`${pintInt[ci]} interior · ${pintExt[ci]} exterior`,
+      tags:[`Living: ₹${p.flLiv}/sqft`,`Rooms: ₹${p.flRoom}/sqft`,`Balcony: ₹${p.flBal}/sqft`,`Stair: ₹${p.flStair}/sqft`,pintInt[ci],pintExt[ci]],
+      bars:safeBars([
+        {l:'Living & dining flooring',    pct:pct(bua*.25*p.flLiv,w.fin)},
+        {l:'Bedrooms & kitchen flooring', pct:pct(bua*.55*p.flRoom,w.fin)},
+        {l:'Balcony & staircase',         pct:pct(bua*.08*p.flBal+bua*.04*p.flStair,w.fin)},
+        {l:'Interior & exterior painting',pct:pct(w.paint,w.fin)},
+        {l:'Kitchen dado & parking',      pct:Math.max(1,pct(w.kitDado+bua*.08*p.flPark,w.fin))},
+      ])
+    },
+    {
+      wt:WALLETS[2],amt:w.san,
+      rate:`${bathBr[ci]} · ${cpvc[ci]} CPVC${p.solarHtr?' · Solar WH':''}`,
+      tags:[bathBr[ci],`CPVC: ${cpvc[ci]}`,`Dado: ₹${p.dadoPsf}/sqft`,
+            ...(p.bathAcc?['Accessories included']:['Accessories: NA']),
+            p.solarHtr?'Solar WH: included':'Solar WH: NA'],
+      bars:safeBars([
+        {l:`Sanitary + CP (${baths} bathrooms)`,pct:pct(w.sanBase,w.san)},
+        {l:'Bathroom wall dado',              pct:pct(w.sanDado,w.san)},
+        ...(w.sanAcc?[{l:'Accessories',       pct:pct(w.sanAcc,w.san)}]:[]),
+        ...(w.solar?[{l:'Solar water heater', pct:pct(w.solar,w.san)}]:[]),
+      ])
+    },
+    {
+      wt:WALLETS[3],amt:w.dw,
+      rate:`${winType[ci]} windows · ${doorMn[ci]} main · ${doorIn[ci]} internal`,
+      tags:[winType[ci],`Main door: ${doorMn[ci]}`,`Internal: ${doorIn[ci]}`,`Grills: ${p.grillKg}kg/1,000sqft`,
+            ...(w.pujaD>0?['Puja room teak door included']:[])],
+      bars:safeBars([
+        {l:`Windows (${winType[ci]})`,              pct:pct(w.winCost,w.dw)},
+        {l:'Window grills',                          pct:pct(w.grillCost,w.dw)},
+        {l:`Main + ${w.d} internal doors`,           pct:pct(w.doorCost-w.pujaD,w.dw)},
+        ...(w.pujaD>0?[{l:'Puja room door',         pct:pct(w.pujaD,w.dw)}]:[]),
+      ])
+    },
+    {
+      wt:WALLETS[4],amt:w.elec,
+      rate:`${swBr[ci]} · Fireproof wiring · ~${w.swPts} switch/socket points${p.acRft?` · AC ${p.acRft}rft`:''}`,
+      tags:[swBr[ci],'Fireproof wiring — Polycab / RR Kabel',
+            `~${w.swPts} switch + socket points (lump sum for ${bua.toLocaleString()} sqft)`,
+            'EV charging point at G/F','Inverter wiring provision',
+            ...(p.acRft?[`AC line: ${p.acRft} rft included`]:[])],
+      bars:safeBars([
+        {l:'Concealed wiring (fireproof)',pct:pct(w.elecBase,w.elec)},
+        {l:'Switches & socket points',   pct:pct(w.swCost,w.elec)},
+        ...(w.acCost?[{l:'AC line provision',pct:pct(w.acCost,w.elec)}]:[]),
+      ])
+    },
+    {
+      wt:WALLETS[5],amt:w.util,
+      rate:`${tankSp[ci]} · Sump ${sumpSp[ci]} · Railings · Fabrication${p.gasCost?' · Gas':''}`,
+      tags:[tankSp[ci],`UG sump: ${sumpSp[ci]}`,`Staircase railing: ₹${p.stairRail.toLocaleString()}/rft`,
+            `Balcony railing: ₹${p.balRail.toLocaleString()}/rft`,
+            ...(p.gasCost?['Copper gas connection']:[])],
+      bars:safeBars([
+        {l:'Staircase & balcony railings',pct:pct(w.railCost,w.util)},
+        {l:'MS fabrication',              pct:pct(w.fabCost,w.util)},
+        {l:'Tank, sump & utilities',      pct:Math.max(1,pct(w.util-w.railCost-w.fabCost,w.util))},
+      ])
+    },
+  ];
+
+  const mkCard=d=>{
+    const ptot=pct(d.amt,w.tot);
+    const bars=d.bars.filter(b=>b.pct>0).map(b=>`
+      <div class="prog" style="margin-bottom:7px">
+        <div class="prog-lbl"><span class="prog-l">${b.l}</span><span class="prog-r">${Math.min(100,b.pct)}%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100,b.pct)}%;background:${d.wt.color}"></div></div>
+      </div>`).join('');
+    const tags=d.tags.map(t=>`<span class="spec-tag"><span style="width:5px;height:5px;border-radius:50%;background:${d.wt.color};display:inline-block;flex-shrink:0"></span>${t}</span>`).join('');
+    return`<div class="wcard">
+      <div class="wacc" style="background:linear-gradient(90deg,${d.wt.color},transparent)"></div>
+      <div class="whead">
+        <div class="wico" style="background:${d.wt.color}18">${d.wt.icon}</div>
+        <div><div class="wname">${d.wt.name}</div><div class="wtier">${PKG[cur].tier}</div></div>
+      </div>
+      <div class="wamt-row">
+        <div class="wamt" style="color:${d.wt.color}">${fl(d.amt)}</div>
+        <div class="wpct" style="background:${d.wt.color}18;color:${d.wt.color}">${ptot}% of total</div>
+      </div>
+      <div class="wrate">${d.rate}</div>
+      <div class="spec-wrap">${tags}</div>
+      <div class="wsub">Allocation breakdown</div>${bars}
+    </div>`;
+  };
+
+  document.getElementById('walletCards').innerHTML=defs.map(mkCard).join('');
+
+  // CBS expandable card with health badge
+  const cbsAmt=w.cbs, cbsCol=WALLETS[6].color, cbsP=pct(cbsAmt,w.tot);
+  let hlthLabel='', hlthStyle='';
+  if(cbsP>=10){hlthLabel='Good';hlthStyle='background:rgba(34,197,94,.14);color:#86efac';}
+  else if(cbsP>=5){hlthLabel='Moderate';hlthStyle='background:rgba(251,191,36,.12);color:#fde68a';}
+  else{hlthLabel='Tight';hlthStyle='background:rgba(239,68,68,.12);color:#fca5a5';}
+
+  document.getElementById('cbsSection').innerHTML=`
+    <div class="cbs-card">
+      <div class="wacc" style="background:linear-gradient(90deg,${cbsCol},transparent);height:2.5px"></div>
+      <div class="cbs-top" onclick="toggleCBS()">
+        <div class="cbs-ico" style="background:${cbsCol}18">${WALLETS[6].icon}</div>
+        <div class="cbs-info">
+          <div class="cbs-name">${WALLETS[6].name}</div>
+          <div class="cbs-amt-row">
+            <div class="cbs-amt" style="color:${cbsCol}">${cbsAmt>0?fl(cbsAmt):'Included'}</div>
+            <div class="cbs-pct" style="background:${cbsCol}18;color:${cbsCol}">${cbsP}% of total</div>
+            <div class="cbs-hlth" style="${hlthStyle}">${hlthLabel}</div>
+          </div>
+          <div class="cbs-desc">Covers all labour, design, project management, logistics, security, site visits, and warranty — tap to see full service breakdown</div>
+        </div>
+        <div class="cbs-toggle ${cbsOpen?'open':''}" id="cbsToggle">▼</div>
+      </div>
+      <div class="cbs-body ${cbsOpen?'open':''}" id="cbsBody">
+        <div class="cbs-items">${CBS_ITEMS.map(item=>`
+          <div class="cbs-item">
+            <div class="cbs-item-ico">${item.i}</div>
+            <div><div class="cbs-item-nm">${item.n}</div><div class="cbs-item-ds">${item.d}</div></div>
+          </div>`).join('')}
+        </div>
+        <div class="cbs-bar-wrap">
+          ${[{l:'Labour & all execution trades',pct:65},{l:'Design · PM · site management',pct:22},{l:'Logistics · security · warranty · misc',pct:13}].map(b=>`
+          <div class="prog" style="margin-bottom:7px">
+            <div class="prog-lbl"><span class="prog-l">${b.l}</span><span class="prog-r">~${b.pct}%</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${b.pct}%;background:${cbsCol}${b.pct===65?'':'99'}"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleCBS(){
+  cbsOpen=!cbsOpen;
+  const b=document.getElementById('cbsBody'),t=document.getElementById('cbsToggle');
+  if(b) b.className='cbs-body'+(cbsOpen?' open':'');
+  if(t) t.className='cbs-toggle'+(cbsOpen?' open':'');
+}
+
+// ─── REDISTRIBUTION ──────────────────────────────────────
+function setView(v){
+  if(v==='before'){
+    redistTiers=Array(baths).fill('standard');
+    document.getElementById('vBef').className='tbtn ts';
+    document.getElementById('vAft').className='tbtn';
+  } else {
+    redistTiers=Array(baths).fill('basic');
+    redistTiers[0]='premium';
+    if(baths>1) redistTiers[1]='standard';
+    document.getElementById('vAft').className='tbtn ts';
+    document.getElementById('vBef').className='tbtn';
+  }
+  renderRedist();
+}
+function setBT(i,t){redistTiers[i]=t;document.getElementById('vBef').className='tbtn';document.getElementById('vAft').className='tbtn';renderRedist();}
+
+function renderRedist(){
+  const w=calc(cur,bua,baths,bedrooms),p=PKG[cur];
+  const total=w.san, perBase=total/baths;
+  const M={premium:1.8,standard:1.0,basic:0.55};
+  const tiers=redistTiers.slice(0,baths);
+  const amts=tiers.map(t=>Math.round(perBase*M[t]));
+  const used=amts.reduce((a,b)=>a+b,0);
+  const surp=total-used;
+  const upct=Math.min(100,Math.round(used/total*100));
+  document.getElementById('rTotal').textContent=fl(total);
+  document.getElementById('rBasis').textContent=`${fi(p.bathRate)}/bathroom (spec rate) × ${baths} bathrooms`;
+  document.getElementById('rPct').textContent=upct+'%';
+  const bar=document.getElementById('rBar');
+  bar.style.width=upct+'%'; bar.style.background=surp<0?'#ef4444':WALLETS[2].color;
+  document.getElementById('redistRows').innerHTML=tiers.map((t,i)=>{
+    const col=t==='premium'?'#c4b5fd':t==='standard'?'var(--gold)':'#94a3b8';
+    return`<div class="brow">
+      <div class="blbl">Bathroom ${i+1}${i===0?' <em style="font-size:9px;font-style:normal;color:var(--muted)">(master)</em>':''}</div>
+      <div class="btiers">
+        <button class="tbtn${t==='premium'?' tp':''}" onclick="setBT(${i},'premium')">Premium</button>
+        <button class="tbtn${t==='standard'?' ts':''}" onclick="setBT(${i},'standard')">Standard</button>
+        <button class="tbtn${t==='basic'?' tb':''}" onclick="setBT(${i},'basic')">Basic</button>
+      </div>
+      <div class="bamt" style="color:${col}">${fi(amts[i])}</div>
+    </div>`;
+  }).join('');
+  const sel=document.getElementById('rSurplus');
+  if(surp>=0){sel.style.cssText='text-align:center;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:700;margin-top:12px;background:rgba(34,197,94,.1);color:#86efac';sel.textContent=`✓ Within wallet — ${fi(surp)} available`;}
+  else{sel.style.cssText='text-align:center;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:700;margin-top:12px;background:rgba(239,68,68,.1);color:#fca5a5';sel.textContent=`⚠ Exceeds wallet by ${fi(Math.abs(surp))} — adjust selection above`;}
+}
+
+// ─── UPGRADE ─────────────────────────────────────────────
+function renderUpgrade(){
+  const ci=PKEYS.indexOf(cur),ni=Math.min(ci+1,3),np=PKEYS[ni];
+  if(ci===3){document.getElementById('upgradeSec').innerHTML=`<div class="card" style="text-align:center;padding:40px"><div style="font-size:38px;margin-bottom:12px">🏆</div><div style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:8px">You are at the top specification</div><div style="color:var(--muted);font-size:13px;max-width:360px;margin:0 auto">Utkrisht — every category is at its highest level.</div></div>`;return;}
+  const wc=calc(cur,bua,baths,bedrooms),wn=calc(np,bua,baths,bedrooms);
+  const pc_=PKG[cur],pn=PKG[np];
+  const winT=['Aluminium','Domal section','UPVC','UPVC'];
+  const items=[
+    {k:'Package rate',     c:`₹${pc_.sellRate.toLocaleString()}/sqft`, n:`₹${pn.sellRate.toLocaleString()}/sqft`},
+    {k:'Total investment', c:fl(wc.tot),n:fl(wn.tot)},
+    {k:'Sanitary/bathroom',c:fi(pc_.bathRate),n:fi(pn.bathRate)},
+    {k:'Window type',      c:winT[ci],n:winT[ni]},
+    {k:'Living floor',     c:`₹${pc_.flLiv}/sqft`,n:`₹${pn.flLiv}/sqft`},
+    {k:'Main door',        c:fi(pc_.mainDoor),n:fi(pn.mainDoor)},
+    {k:'Build & Del. Svcs',c:fl(wc.cbs),n:fl(wn.cbs)},
+  ];
+  document.getElementById('upgradeSec').innerHTML=`
+    <div class="up2">
+      <div class="upcard">
+        <div class="up-tier" style="color:${pc_.color}">${pc_.tier} · ${kl(cur)}</div>
+        <div class="up-rate" style="color:${pc_.color}">₹${pc_.sellRate.toLocaleString()}<span style="font-size:14px;font-weight:400">/sqft</span></div>
+        <div style="font-size:11px;color:var(--muted)">${fl(wc.tot)} for ${bua.toLocaleString()} sqft + Taxes</div>
+        <div class="up-items">${items.map(r=>`<div class="up-item"><span class="uk">${r.k}</span><span class="uc">${r.c}</span></div>`).join('')}</div>
+      </div>
+      <div class="upcard next">
+        <div class="up-tier" style="color:var(--ok)">⬆ Upgrade · ${pn.tier} · ${kl(np)}</div>
+        <div class="up-rate">₹${pn.sellRate.toLocaleString()}<span style="font-size:14px;font-weight:400">/sqft</span></div>
+        <div class="up-delta">+₹${(pn.sellRate-pc_.sellRate).toLocaleString()}/sqft · ${fl(wn.tot-wc.tot)} additional</div>
+        <div class="up-items">${items.map(r=>`<div class="up-item"><span class="uk">${r.k}</span><span class="un">${r.n}</span></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="ins" style="margin-top:14px"><span>💡</span><span>The ₹${(pn.sellRate-pc_.sellRate).toLocaleString()}/sqft step-up upgrades sanitary fittings, window type, flooring grade, and door quality — and expands the Build &amp; Delivery Services envelope, reflecting deeper design involvement and a higher finishing standard.</span></div>`;
+}
+
+// ─── CMP TABLE ────────────────────────────────────────────
+function renderCmpTable(){
+  const maxT=calc('UTKRISHT',bua,baths,bedrooms).tot;
+  const winT=['Aluminium','Domal section','UPVC','UPVC'];
+  const rows=[
+    {l:'Investment scale',bar:true},
+    {l:'Package rate (+ Taxes)',fn:k=>`₹${PKG[k].sellRate.toLocaleString()}/sqft`},
+    {l:'Total investment',fn:k=>fl(calc(k,bua,baths,bedrooms).tot)},
+    {l:'Grey structure',fn:_=>`₹1,100/sqft + Taxes`},
+    {l:'Sanitary / bathroom',fn:k=>fi(PKG[k].bathRate)},
+    {l:'Window type',fn:k=>winT[PKEYS.indexOf(k)]},
+    {l:'Living floor',fn:k=>`₹${PKG[k].flLiv}/sqft`},
+    {l:'Main door',fn:k=>fi(PKG[k].mainDoor)},
+    {l:'Build & Del. Services',fn:k=>{const v=calc(k,bua,baths,bedrooms).cbs;return v>0?fl(v):'Included'}},
+  ];
+  const th=`<thead><tr><th style="min-width:160px"></th>${PKEYS.map(k=>`<th style="color:${k===cur?PKG[k].color:'var(--muted)'}">${kl(k)}<br><span style="font-size:10px;font-weight:400">${PKG[k].tier}</span></th>`).join('')}</tr></thead>`;
+  const tb=`<tbody>${rows.map(r=>{
+    if(r.bar)return`<tr><td>Investment scale</td>${PKEYS.map(k=>{const pv=Math.round(calc(k,bua,baths,bedrooms).tot/maxT*100);return`<td class="cbar-c"><div class="cbar-t"><div class="cbar-f" style="width:${pv}%;background:${PKG[k].color}"></div></div><div style="font-size:10px;color:var(--muted);text-align:center;margin-top:3px">${fl(calc(k,bua,baths,bedrooms).tot)}</div></td>`;}).join('')}</tr>`;
+    return`<tr><td>${r.l}</td>${PKEYS.map(k=>`<td class="${k===cur?'ac':''}">${r.fn(k)}</td>`).join('')}</tr>`;
+  }).join('')}</tbody>`;
+  document.getElementById('cmpTable').innerHTML=th+tb;
+}
+
+// ─── FLOOR CONFIG HELPER ──────────────────────────────────
+function applyFloor(newBua,newBaths,newBeds,label){
+  bua=newBua; baths=newBaths; bedrooms=newBeds;
+  document.getElementById('buaSl').value=bua;
+  document.getElementById('buaDisp').textContent=bua.toLocaleString();
+  document.getElementById('bVal').textContent=baths;
+  document.getElementById('rVal').textContent=bedrooms;
+  redistTiers=Array(baths).fill('standard');
+  document.querySelectorAll('.floor-chip').forEach(el=>el.classList.remove('on'));
+  event.target.classList.add('on');
+  renderAll();
+}
+function clearFloor(){
+  document.querySelectorAll('.floor-chip').forEach(el=>el.classList.remove('on'));
+  event.target.classList.add('on');
+}
+
+// ─── JOURNEY NAV ──────────────────────────────────────────
+function updateNav(){
+  const ids=['s1','s2','s3','s4','s5','s6','s7','s8','s9'];
+  const sy=window.scrollY+115;
+  let a=0;
+  ids.forEach((id,i)=>{const el=document.getElementById(id);if(el&&el.offsetTop<=sy)a=i;});
+  ids.forEach((_,i)=>{
+    const el=document.getElementById('nav'+(i+1));
+    if(el) el.className='jstep'+(i===a?' active':i<a?' done':'');
+  });
+}
+window.addEventListener('scroll',updateNav,{passive:true});
+function goTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+
+// ─── RENDER ALL ───────────────────────────────────────────
+function renderAll(){
+  updateDerivedDoors();
+  updateWarning();
+  renderTabs();
+  renderHero();
+  renderDonut();
+  renderWalletBars();
+  renderFlow();
+  renderVerifiedStrip();
+  renderWalletCards();
+  // Reset redistribution button state on every full render
+  document.getElementById('vBef').className='tbtn ts';
+  document.getElementById('vAft').className='tbtn';
+  redistTiers=Array(baths).fill('standard');
+  renderRedist();
+  renderUpgrade();
+  renderCmpTable();
+  renderEmi();
+}
+
+function setPkg(p){cur=p;cbsOpen=false;renderAll();}
+
+// ─── EVENTS ───────────────────────────────────────────────
+document.getElementById('buaSl').addEventListener('input',function(){bua=+this.value;document.getElementById('buaDisp').textContent=bua.toLocaleString();document.querySelectorAll('.floor-chip').forEach(el=>el.classList.remove('on'));renderAll();});
+document.getElementById('bMinus').onclick=()=>{baths=Math.max(1,baths-1);document.getElementById('bVal').textContent=baths;renderAll();};
+document.getElementById('bPlus').onclick=()=>{baths=Math.min(8,baths+1);document.getElementById('bVal').textContent=baths;renderAll();};
+document.getElementById('rMinus').onclick=()=>{bedrooms=Math.max(1,bedrooms-1);document.getElementById('rVal').textContent=bedrooms;renderAll();};
+document.getElementById('rPlus').onclick=()=>{bedrooms=Math.min(8,bedrooms+1);document.getElementById('rVal').textContent=bedrooms;renderAll();};
+document.getElementById('emiPct').addEventListener('input',renderEmi);
+document.getElementById('emiRate').addEventListener('input',renderEmi);
+document.getElementById('emiTenure').addEventListener('input',renderEmi);
+
+renderAll();
+
+// ════════════════════════════════════════════════════════
+// 1. COUNTUP ANIMATION
+// ════════════════════════════════════════════════════════
+const prevVals={};
+function countUp(id, newVal, fmt){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const oldVal=prevVals[id]||0;
+  prevVals[id]=newVal;
+  if(oldVal===newVal){el.textContent=fmt(newVal);return;}
+  const dur=500, start=performance.now();
+  const tick=now=>{
+    const t=Math.min(1,(now-start)/dur);
+    const ease=1-Math.pow(1-t,3);
+    el.textContent=fmt(Math.round(oldVal+(newVal-oldVal)*ease));
+    if(t<1) requestAnimationFrame(tick);
+    else el.textContent=fmt(newVal);
+  };
+  requestAnimationFrame(tick);
+}
+
+// ════════════════════════════════════════════════════════
+// 2. HOME STORY
+// ════════════════════════════════════════════════════════
+const STORY_INTERIORS=['warm tones and textured tiles','contemporary finishes','a modern open-plan feel','premium curated interiors'];
+const STORY_WINDOWS=['aluminium-framed windows','domal section windows','UPVC double-glazed windows','UPVC premium windows'];
+const STORY_PAINT=['durable Tractor Emulsion','Tractor Shyne finish','Apcolite Premium Emulsion','Royale Luxury finish'];
+const STORY_CP=['Hindware/Jaquar Essco fittings','Jaquar CP fittings','premium Jaquar fittings','Grohe fittings throughout'];
+const STORY_FLOOR=['tiles up to ₹40/sqft','quality tiles up to ₹60/sqft','premium tiles up to ₹90/sqft','marble and premium tiles up to ₹200/sqft'];
+
+function renderStory(){
+  const w=calc(cur,bua,baths,bedrooms),p=PKG[cur],ci=PKEYS.indexOf(cur);
+  const config=`${bedrooms}-bedroom, ${baths}-bathroom`;
+  const area=bua.toLocaleString();
+  const highlights=[
+    {i:'📐',l:`${area} sqft BUA`},
+    {i:'🛏',l:`${bedrooms} bedrooms`},
+    {i:'🚿',l:`${baths} bathrooms`},
+    {i:'🚪',l:`${w.d} doors`},
+    {i:'💰',l:fl(w.tot)+' + Taxes'},
+  ];
+  const story=`Your <strong>${area} sqft ${config} home</strong> will be built to <strong>${p.tier} specification</strong> under the <strong>${kl(cur)} package</strong>. The living spaces will feature ${STORY_FLOOR[ci]}, dressed with ${STORY_INTERIORS[ci]}. Every bathroom comes fitted with <strong>${STORY_CP[ci]}</strong>, and the entire home is dressed in <strong>${STORY_PAINT[ci]}</strong> interior and exterior paint. <strong>${STORY_WINDOWS[ci]}</strong> are used throughout, and all electrical work uses <strong>fireproof concealed wiring</strong> with EV charging provision. From foundation to handover key, your dedicated project manager is with you at every stage.`;
+
+  document.getElementById('homeStory').innerHTML=`
+    <div class="conn" style="padding:10px 0 0">↓ ↓ ↓</div>
+    <div style="padding:4px 0 0">
+      <div class="story-card" style="border-left:3px solid ${p.color}">
+        <div class="story-icon">🏠</div>
+        <div class="story-text">${story}</div>
+        <div class="story-highlights">${highlights.map(h=>`<div class="story-hl">${h.i} ${h.l}</div>`).join('')}</div>
+      </div>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// 3. STAGE-WISE PAYMENT TIMELINE
+// ════════════════════════════════════════════════════════
+const TL_STAGES=[
+  {id:0, label:'Booking',      pct:5,  icon:'✍',  desc:'Initial booking amount confirming the agreement and triggering project initiation, design discussion, and site survey.',works:'Agreement signing · Design kick-off · Site survey · Soil testing'},
+  {id:1, label:'Foundation',   pct:10, icon:'🏗',  desc:'Payment due at foundation completion. This covers excavation, PCC, and RCC foundation as per structural drawings.',works:'Excavation · PCC · RCC footings · Anti-termite treatment'},
+  {id:2, label:'Ground slab',  pct:15, icon:'⬛', desc:'Payment due at ground floor slab completion — columns, beams, and roof slab for ground level.',works:'Ground floor columns · Beams · Roof slab · Staircase up to first floor'},
+  {id:3, label:'First floor',  pct:15, icon:'🧱', desc:'Payment due at first floor slab completion. Brickwork for ground floor and structural elements for the first floor.',works:'Brickwork G/F · First floor columns · Beams · Slab'},
+  {id:4, label:'Brick & plaster',pct:10,icon:'🪣', desc:'Covers all brickwork, internal plastering, and waterproofing work across all floors.',works:'All brickwork · Internal plastering · Waterproofing · Lintels & sunshades'},
+  {id:5, label:'Flooring',     pct:10, icon:'🪵', desc:'Payment due upon flooring and tiling completion across all rooms, bathrooms, kitchen, and common areas.',works:'Flooring tiles · Bathroom tiling · Kitchen dado · Staircase granite'},
+  {id:6, label:'Electrical & plumbing',pct:15,icon:'⚡',desc:'Covers all concealed electrical wiring, switchboard installation, plumbing lines, and bathroom CP fitting installation.',works:'Concealed wiring · Switch/socket boxes · CPVC plumbing · Sanitary fixing'},
+  {id:7, label:'Finishing',    pct:10, icon:'🎨', desc:'Covers all painting, door installation, window fitting, joinery, and miscellaneous finishing works.',works:'Interior & exterior painting · Door installation · Windows · Grills · Railings'},
+  {id:8, label:'Handover',     pct:10, icon:'🔑', desc:'Final payment due at possession. Includes all final touch-ups, snag resolution, quality walkthrough, and key handover.',works:'Final snagging · Utility connections · Quality sign-off · Key handover'},
+];
+
+let tlActive=0;
+
+function renderTimeline(){
+  const w=calc(cur,bua,baths,bedrooms);
+  const p=PKG[cur];
+  const doneTo=4; // illustrative: stages 0-3 done
+  let cum=0;
+  for(let i=0;i<=doneTo;i++) cum+=TL_STAGES[i].pct;
+  const progWidth=Math.round(cum/100*100);
+  const stage=TL_STAGES[tlActive];
+  const stageAmt=Math.round(w.tot*stage.pct/100);
+  let cumAmt=0; for(let i=0;i<=tlActive;i++) cumAmt+=Math.round(w.tot*TL_STAGES[i].pct/100);
+
+  const dots=TL_STAGES.map((s,i)=>`
+    <div class="tl-step ${i<=doneTo?'done':i===tlActive?'active':''}" onclick="setTl(${i})">
+      <div class="tl-dot">${i<=doneTo?'✓':s.icon}</div>
+      <div class="tl-label">${s.label}</div>
+      <div class="tl-pct">${s.pct}%</div>
+    </div>`).join('');
+
+  document.getElementById('tlWrap').innerHTML=`
+    <div class="timeline-wrap">
+      <div class="tl-track"></div>
+      <div class="tl-progress" style="width:${(doneTo+1)/TL_STAGES.length*100}%"></div>
+      <div class="tl-steps">${dots}</div>
+    </div>
+    <div class="tl-detail" id="tlDetail">
+      <div class="tl-detail-title">${stage.icon} Stage ${tlActive+1} — ${stage.label}</div>
+      <div class="tl-detail-desc">${stage.desc}</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:5px">Works at this stage</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.7">${stage.works}</div>
+      <div class="tl-detail-amt">
+        <div class="tl-detail-val">${fi(stageAmt)}</div>
+        <div class="tl-detail-note">${stage.pct}% of total investment</div>
+      </div>
+      <div class="tl-cumulative">Cumulative paid after this stage: <strong>${fi(cumAmt)}</strong> (${TL_STAGES.slice(0,tlActive+1).reduce((a,s)=>a+s.pct,0)}%)</div>
+    </div>
+    <div class="ins" style="margin-top:12px"><span style="flex-shrink:0">💡</span><span>Payment percentages are indicative. Your actual payment schedule will be detailed in your agreement and linked to verified construction milestones, not calendar dates.</span></div>`;
+}
+
+function setTl(i){tlActive=i;renderTimeline();}
+
+// ════════════════════════════════════════════════════════
+// 4. WHATSAPP SHARE
+// ════════════════════════════════════════════════════════
+function shareWhatsApp(){
+  const w=calc(cur,bua,baths,bedrooms),p=PKG[cur];
+  const ci=PKEYS.indexOf(cur);
+  const winT=['Aluminium windows','Domal section windows','UPVC windows','UPVC windows'];
+  const cpBr=['Hindware/Jaquar Essco','Jaquar','Jaquar','Grohe'];
+  const lines=[
+    `🏠 *HomesutraPro — My Package Summary*`,
+    ``,
+    `📦 *Package:* ${kl(cur)} (${p.tier})`,
+    `📐 *Built-up Area:* ${bua.toLocaleString()} sqft`,
+    `🛏 *Bedrooms:* ${bedrooms}  |  🚿 *Bathrooms:* ${baths}`,
+    `🚪 *Total Doors:* ${w.d}`,
+    ``,
+    `💰 *Total Investment: ${fl(w.tot)} + Taxes*`,
+    `📊 *Package Rate:* ₹${p.sellRate.toLocaleString()}/sqft + Taxes`,
+    ``,
+    `🧱 *Grey Structure:* ${fl(w.str)} + Taxes (₹1,100/sqft — fixed)`,
+    `🪵 *Finishes & Flooring:* ${fl(w.fin)}`,
+    `🚿 *Sanitary & CP:* ${fl(w.san)} (${fi(p.bathRate)}/bathroom — ${cpBr[ci]})`,
+    `🚪 *Doors & Windows:* ${fl(w.dw)} (${winT[ci]})`,
+    `⚡ *Electrical & Wiring:* ${fl(w.elec)}`,
+    `🔧 *Utilities & Infra:* ${fl(w.util)}`,
+    `🏢 *Build & Delivery Services:* ${w.cbs>0?fl(w.cbs):'Included'}`,
+    ``,
+    `📋 *Includes:* Dedicated Project Manager · Labour · Design · Warranty · Site Visits`,
+    ``,
+    `_Generated via HomesutraPro Wallet Planner_`,
+  ];
+  const text=encodeURIComponent(lines.join('\n'));
+  window.open(`https://wa.me/?text=${text}`,'_blank');
+}
+
+// ════════════════════════════════════════════════════════
+// 5. AI ASSISTANT
+// ════════════════════════════════════════════════════════
+let aiOpen=false, aiHistory=[], aiTyping=false;
+
+const AI_QUICK=[
+  "What's included in my package?",
+  "Is Sampoorna worth the upgrade?",
+  "Explain the sanitary wallet",
+  "How does the payment timeline work?",
+  "What does Build & Delivery Services cover?",
+  "Compare Aarambh vs Rachna",
+];
+
+function buildSysPrompt(){
+  const w=calc(cur,bua,baths,bedrooms),p=PKG[cur];
+  return `You are a friendly, knowledgeable HomesutraPro advisor helping a client understand their construction package. You have full knowledge of all four packages.
+
+CURRENT CLIENT CONFIGURATION:
+- Package: ${kl(cur)} (${p.tier} tier, ₹${p.sellRate}/sqft + taxes)
+- Built-up area: ${bua.toLocaleString()} sqft
+- Bedrooms: ${bedrooms}, Bathrooms: ${baths}, Doors: ${w.d}
+- Total investment: ${fl(w.tot)} + taxes
+- Grey Structure: ${fl(w.str)} + taxes (₹1,100/sqft fixed for all packages)
+- Finishes & Flooring: ${fl(w.fin)}
+- Sanitary & CP: ${fl(w.san)} (${fi(p.bathRate)}/bathroom spec rate)
+- Doors & Windows: ${fl(w.dw)}
+- Electrical & Wiring: ${fl(w.elec)} (~${w.swPts} switch/socket points)
+- Utilities & Infrastructure: ${fl(w.util)}
+- Build & Delivery Services: ${w.cbs>0?fl(w.cbs):'Included in package'}
+
+ALL PACKAGES (₹/sqft + taxes):
+- Aarambh: ₹1,589 (Entry) — ₹20K/bathroom, Aluminium windows, Flush doors
+- Rachna: ₹1,689 (Standard) — ₹30K/bathroom, Domal windows, Flush doors  
+- Sampoorna: ₹1,889 (Premium) — ₹45K/bathroom, UPVC windows, Veneer doors, Solar WH
+- Utkrisht: ₹2,089 (Luxury) — ₹65K/bathroom, UPVC windows, Teak doors, Grohe fittings
+
+Grey structure is ₹1,100/sqft + taxes for ALL packages — same foundation quality.
+
+Build & Delivery Services covers: Labour, Design & Architecture, Dedicated Project Manager, Project Management, Logistics, Security & Surveillance, Site Visits & Reporting, Warranty & Guarantee, Quality Assurance, Statutory Support.
+
+Payment stages: Booking 5%, Foundation 10%, G/F Slab 15%, First Floor Slab 15%, Brick & Plaster 10%, Flooring 10%, Electrical & Plumbing 15%, Finishing 10%, Handover 10%.
+
+GUIDELINES:
+- Be warm, clear, and concise (2-4 sentences max per reply)
+- Focus on what clients need to know, not technical costing details
+- Never mention margins, profits, cost breakdowns, or internal business details
+- When comparing packages, highlight visible quality differences
+- Always reassure the client about the quality and support they receive
+- If asked about specific site or contract terms, suggest they speak with their project manager
+- Respond in the same language as the question`;
+}
+
+function toggleAI(){
+  aiOpen=!aiOpen;
+  document.getElementById('aiWindow').className='ai-window'+(aiOpen?' open':'');
+  document.getElementById('aiFab').className='ai-fab'+(aiOpen?' open':'');
+  if(aiOpen && aiHistory.length===0){
+    const w=calc(cur,bua,baths,bedrooms),p=PKG[cur];
+    appendMsg('bot',`👋 Hi! I'm your HomesutraPro advisor. I can see you're looking at the **${kl(cur)} package** for a **${bua.toLocaleString()} sqft** home — total investment **${fl(w.tot)} + taxes**. What would you like to know?`);
+    renderQuickChips();
+  }
+  if(aiOpen) setTimeout(()=>document.getElementById('aiInput').focus(),200);
+}
+
+function renderQuickChips(){
+  const qEl=document.getElementById('aiQuick');
+  if(!qEl) return;
+  qEl.innerHTML=AI_QUICK.map(q=>`<button class="ai-chip" onclick="askQuick('${q.replace(/'/g,"\\'")}')"> ${q}</button>`).join('');
+}
+
+function askQuick(q){
+  document.getElementById('aiQuick').innerHTML='';
+  appendMsg('user',q);
+  callAI(q);
+}
+
+function appendMsg(role, text){
+  const el=document.getElementById('aiMsgs');
+  if(!el) return;
+  const div=document.createElement('div');
+  div.className=`ai-msg ${role}`;
+  div.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+  return div;
+}
+
+async function sendAI(){
+  const input=document.getElementById('aiInput');
+  const msg=input.value.trim();
+  if(!msg||aiTyping) return;
+  input.value='';
+  document.getElementById('aiQuick').innerHTML='';
+  appendMsg('user',msg);
+  callAI(msg);
+}
+
+async function callAI(userMsg){
+  if(aiTyping) return;
+  aiTyping=true;
+  document.getElementById('aiSend').disabled=true;
+  const typing=appendMsg('bot','<span style="letter-spacing:2px;opacity:.6">· · ·</span>');
+  aiHistory.push({role:'user',content:userMsg});
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:buildSysPrompt(),
+        messages:aiHistory,
+      })
+    });
+    const data=await resp.json();
+    const reply=data.content?.[0]?.text||'I had trouble with that — please try again.';
+    if(typing) typing.innerHTML=reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    aiHistory.push({role:'assistant',content:reply});
+    // Keep history trimmed to last 10 turns
+    if(aiHistory.length>20) aiHistory=aiHistory.slice(-20);
+  } catch(e){
+    if(typing) typing.innerHTML='I couldn\'t connect right now. Please try again in a moment.';
+  }
+  aiTyping=false;
+  document.getElementById('aiSend').disabled=false;
+  const el=document.getElementById('aiMsgs');
+  if(el) el.scrollTop=el.scrollHeight;
+}
+
+// ════════════════════════════════════════════════════════
+// PATCH renderAll TO INCLUDE NEW FEATURES
+// ════════════════════════════════════════════════════════
+const _origRenderAll=renderAll;
+renderAll=function(){
+  _origRenderAll();
+  renderStory();
+  renderTimeline();
+  // Animated countup on hero values after DOM settles
+  setTimeout(()=>{
+    const w=calc(cur,bua,baths,bedrooms);
+    countUp('cuTot',w.tot,n=>fl(n));
+  },50);
+  // Reset AI context label if chat open
+  if(aiOpen && aiHistory.length===0) toggleAI();
+};
+
+// Override renderHero to use countup IDs
+const _orig_renderHero=renderHero;
+renderHero=function(){
+  _orig_renderHero();
+  // Wrap animated values with countup spans after render
+  const w=calc(cur,bua,baths,bedrooms),p=PKG[cur];
+};
+
+renderAll();
+</script>
+
+<!-- AI Widget must be OUTSIDE .wrap for fixed positioning -->
+<button class="ai-fab" id="aiFab" onclick="toggleAI()" title="Ask your HomesutraPro AI advisor">🤖</button>
+<div class="ai-window" id="aiWindow">
+  <div class="ai-win-head">
+    <div class="ai-win-title">✨ HomesutraPro AI <span class="ai-badge">POWERED BY CLAUDE</span></div>
+    <button class="ai-close" onclick="toggleAI()">✕</button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-quick" id="aiQuick"></div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="aiInput" placeholder="Ask anything about your package…" onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" id="aiSend" onclick="sendAI()">➤</button>
+  </div>
+</div>
